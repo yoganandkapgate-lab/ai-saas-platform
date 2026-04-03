@@ -1,0 +1,30 @@
+{
+  "name": "ai-saas-platform",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "services/whatsapp-gateway",
+    "services/dashboard-api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "pnpm dev:frontend & pnpm dev:gateway & pnpm dev:dashboard & pnpm dev:factory",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:gateway": "pnpm --filter whatsapp-gateway dev",
+    "dev:dashboard": "pnpm --filter dashboard-api dev",
+    "dev:factory": "cd services/bot-factory && uvicorn main:app --reload",
+    "db:migrate": "node packages/shared/src/db/migrate.js",
+    "db:seed": "node packages/shared/src/db/seed.js",
+    "build": "pnpm -r --parallel build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

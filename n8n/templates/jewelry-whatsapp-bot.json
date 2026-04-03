@@ -1,0 +1,127 @@
+{
+  "name": "jewelry-whatsapp-bot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jewelry-bot",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "jewelry-bot"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.body.message }}",
+        "rules": {
+          "cases": [
+            {
+              "operation": "contains",
+              "value": "hi"
+            },
+            {
+              "operation": "contains",
+              "value": "price"
+            },
+            {
+              "operation": "contains",
+              "value": "buy"
+            }
+          ]
+        },
+        "fallOutput": "default"
+      },
+      "id": "router",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "prompt": "You are a helpful jewelry shop assistant. Business: {{ $json.business_name }}, Products: {{ $json.products }}, Tone: {{ $json.tone }}. Reply to greeting message from customer: {{ $json.message }}"
+      },
+      "id": "greeting",
+      "name": "Claude AI (Greeting)",
+      "type": "anthropic",
+      "typeVersion": 1,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "prompt": "Customer is asking about prices. Products: {{ $json.products }}. Respond helpfully."
+      },
+      "id": "price",
+      "name": "Claude AI (Price)",
+      "type": "anthropic",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "prompt": "Customer wants to buy. Products: {{ $json.products }}. Respond and capture lead."
+      },
+      "id": "order",
+      "name": "Claude AI (Order)",
+      "type": "anthropic",
+      "typeVersion": 1,
+      "position": [650, 400]
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v21.0/{{ $json.phone_number_id }}/messages",
+        "authentication": "genericCredentialType",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "messaging_product",
+              "value": "whatsapp"
+            },
+            {
+              "name": "to",
+              "value": "{{ $json.from }}"
+            },
+            {
+              "name": "type",
+              "value": "text"
+            },
+            {
+              "name": "text",
+              "value": "{{ $json.response }}"
+            }
+          ]
+        }
+      },
+      "id": "meta",
+      "name": "Send WhatsApp",
+      "type": "httpRequest",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{"node": "Switch", "type": "main", "index": 0}]]
+    },
+    "Switch": {
+      "main": [
+        [{"node": "Claude AI (Greeting)", "type": "main", "index": 0}],
+        [{"node": "Claude AI (Price)", "type": "main", "index": 0}],
+        [{"node": "Claude AI (Order)", "type": "main", "index": 0}]
+      ]
+    },
+    "Claude AI (Greeting)": {"main": [[{"node": "Send WhatsApp", "type": "main", "index": 0}]]},
+    "Claude AI (Price)": {"main": [[{"node": "Send WhatsApp", "type": "main", "index": 0}]]},
+    "Claude AI (Order)": {"main": [[{"node": "Send WhatsApp", "type": "main", "index": 0}]]}
+  },
+  "settings": {},
+  "id": "jewelry-whatsapp-bot"
+}
