@@ -41,5 +41,5 @@
   environment = { NEXT_PUBLIC_API_URL = "https://staging-api.botfactory.me" }
 
 [functions]
-  directory = "frontend/.next/server/pages/api"
+  directory = ".next/server/pages/api"
   node_bundler = "esbuild"

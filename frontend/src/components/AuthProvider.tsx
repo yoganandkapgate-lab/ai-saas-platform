@@ -37,9 +37,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (storedToken && storedUser) {
       setToken(storedToken);
       setUser(JSON.parse(storedUser));
+    } else {
+      const path = window.location.pathname;
+      const isPublic = path === "/" || path.startsWith("/auth");
+      if (!isPublic) router.replace("/auth");
     }
     setIsLoading(false);
-  }, []);
+  }, [router]);
 
   const login = (newToken: string, newUser: User) => {
     localStorage.setItem("access_token", newToken);
