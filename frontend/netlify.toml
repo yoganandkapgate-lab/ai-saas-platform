@@ -3,14 +3,13 @@
 [build]
   command = "npm run build"
   publish = ".next"
-  working_dir = "frontend"
 
 [build.environment]
   NODE_VERSION = "18"
 
 [[redirects]]
   from = "/api/*"
-  to = "https://api.botfactory.me/:splat"
+  to = "https://bot-factory-production-4ebc.up.railway.app/:splat"
   status = 200
   force = true
 
@@ -33,7 +32,7 @@
     Access-Control-Allow-Origin = "*"
 
 [context.production]
-  environment = { NEXT_PUBLIC_API_URL = "https://api.botfactory.me" }
+  environment = { NEXT_PUBLIC_API_URL = "https://bot-factory-production-4ebc.up.railway.app" }
 
 [context.staging]
   environment = { NEXT_PUBLIC_API_URL = "https://staging-api.botfactory.me" }
