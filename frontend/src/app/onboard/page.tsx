@@ -1,16 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
-import { submitIntake, type IntakeFormData } from "@/lib/api";
+import { submitIntake, getBotStatus, type IntakeFormData } from "@/lib/api";
+
+const PROGRESS_LABELS: Record<string, string> = {
+  analyzing: "Analyzing your business...",
+  generating: "Customizing with Claude AI...",
+  ready: "Bot is ready!",
+  error: "Something went wrong. Please contact support.",
+};
+
+function StatusPoller({ botId }: { botId: string }) {
+  const router = useRouter();
+  const [status, setStatus] = useState("generating");
+  const [progress, setProgress] = useState("analyzing");
+
+  useEffect(() => {
+    if (!botId) return;
+    const interval = setInterval(async () => {
+      try {
+        const data = await getBotStatus(botId);
+        setStatus(data.status);
+        setProgress(data.progress || data.status);
+        if (data.status === "ready") {
+          clearInterval(interval);
+          setTimeout(() => router.push(`/pay?bot_id=${botId}`), 1500);
+        }
+        if (data.status === "error") clearInterval(interval);
+      } catch {}
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [botId, router]);
+
+  return (
+    <div className="text-center">
+      <h2 className="text-xl font-semibold mb-4">
+        {status === "ready" ? "Bot Ready!" : "Creating Your Bot..."}
+      </h2>
+      <div className="flex justify-center mb-4">
+        {status !== "ready" && status !== "error" && (
+          <div className="w-8 h-8 border-4 border-black border-t-transparent rounded-full animate-spin" />
+        )}
+      </div>
+      <p className="text-gray-600 mb-2">
+        {PROGRESS_LABELS[progress] || PROGRESS_LABELS[status] || "Processing..."}
+      </p>
+      {status === "ready" && (
+        <p className="text-sm text-green-600">Redirecting to payment...</p>
+      )}
+      <p className="text-xs text-gray-400 mt-4">Bot ID: {botId}</p>
+    </div>
+  );
+}
 
 const industries = [
   { value: "jewelry", label: "Jewelry Shop" },
-  { value: "real_estate", label: "Real Estate" },
-  { value: "coaching", label: "Coaching" },
-  { value: "other", label: "Other" },
+  { value: "restaurant", label: "Restaurant / Dhaba / Cafe" },
+  { value: "clinic", label: "Clinic / Hospital / Doctor" },
+  { value: "real_estate", label: "Real Estate / Property" },
+  { value: "salon", label: "Salon / Spa / Beauty Parlour" },
+  { value: "coaching", label: "Coaching / Education / Tuition" },
+  { value: "retail", label: "Retail Shop / General Store" },
+  { value: "hotel", label: "Hotel / Guest House / Resort" },
+  { value: "ecommerce", label: "E-commerce / Online Store" },
+  { value: "other", label: "Other Business" },
 ];
 
 const tones = [
@@ -222,13 +278,7 @@ export default function OnboardPage() {
 
         {/* Step 5: Status */}
         {step === 5 && (
-          <div className="text-center">
-            <h2 className="text-xl font-semibold mb-4">Bot Being Created!</h2>
-            <p className="text-gray-600 mb-4">
-              Your WhatsApp bot is being customized by AI...
-            </p>
-            <p className="text-sm text-gray-500">Bot ID: {botId}</p>
-          </div>
+          <StatusPoller botId={botId} />
         )}
       </div>
     </main>

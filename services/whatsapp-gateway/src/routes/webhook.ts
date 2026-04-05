@@ -28,19 +28,59 @@ router.get("/meta", (req, res) => {
   }
 });
 
-router.post("/meta", (req, res) => {
+router.post("/meta", async (req, res) => {
   const signature = req.headers["x-hub-signature-256"] as string;
   const payload = JSON.stringify(req.body);
 
   if (!verifySignature(payload, signature || "")) {
-    console.log("Invalid signature");
     res.status(403).send("Invalid signature");
     return;
   }
 
-  console.log("Received webhook:", req.body);
-
+  // Acknowledge immediately — Meta requires 200 within 20s
   res.status(200).json({ success: true });
+
+  try {
+    const entry = req.body?.entry?.[0];
+    const value = entry?.changes?.[0]?.value;
+    const message = value?.messages?.[0];
+
+    if (!message || message.type !== "text") return;
+
+    const from: string = message.from;
+    const text: string = message.text?.body;
+    const phoneNumberId: string = value?.metadata?.phone_number_id;
+
+    if (!text || !phoneNumberId) return;
+
+    // Get AI reply from bot-factory
+    const botFactoryUrl = process.env.BOT_FACTORY_URL || "http://localhost:8000";
+    const factoryRes = await fetch(`${botFactoryUrl}/api/bots/respond`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone_number: from, message: text, phone_number_id: phoneNumberId }),
+    });
+
+    if (!factoryRes.ok) return;
+    const { reply } = await factoryRes.json() as { reply: string };
+
+    // Send reply via Meta Graph API
+    await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.META_WHATSAPP_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: from,
+        type: "text",
+        text: { body: reply },
+      }),
+    });
+  } catch (err) {
+    console.error("Error processing WhatsApp message:", err);
+  }
 });
 
 export default router;

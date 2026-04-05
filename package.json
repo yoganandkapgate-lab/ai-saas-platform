@@ -15,8 +15,8 @@
     "dev:gateway": "pnpm --filter whatsapp-gateway dev",
     "dev:dashboard": "pnpm --filter dashboard-api dev",
     "dev:factory": "cd services/bot-factory && uvicorn main:app --reload",
-    "db:migrate": "node packages/shared/src/db/migrate.js",
-    "db:seed": "node packages/shared/src/db/seed.js",
+    "db:migrate": "node packages/shared/src/db/migrate.cjs",
+    "db:seed": "node packages/shared/src/db/seed.cjs",
     "build": "pnpm -r --parallel build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test"

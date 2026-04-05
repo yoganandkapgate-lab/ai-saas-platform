@@ -1,0 +1,27 @@
+Ralph Run: Deploy Bot Factory
+Started: 2026-04-05
+Iteration: 1
+
+## Context
+- Monorepo: ai-saas-platform/
+- Backend: services/bot-factory/ (Python FastAPI, Dockerfile present)
+- Frontend: frontend/ (Next.js 14, netlify.toml present)
+- GitHub: yoganandkapgate-lab/ai-saas-platform
+- CI/CD: .github/workflows/deploy.yml (Railway + Netlify)
+
+## Findings
+- railway CLI not installed
+- netlify CLI not installed
+- gh CLI not authenticated
+- Frontend has railway.json (likely leftover — frontend deploys to Netlify, not Railway)
+- Backend has no railway.json — needs one
+- Local changes uncommitted: .env.example, frontend files
+- netlify.toml: publish dir = .next, working_dir = frontend
+
+## Progress
+- [ ] US-001: Backend railway.json
+- [ ] US-002: Commit + push
+- [ ] US-003: Railway CLI + auth
+- [ ] US-004: Backend live on Railway
+- [ ] US-005: Netlify CLI + auth
+- [ ] US-006: Frontend live on Netlify

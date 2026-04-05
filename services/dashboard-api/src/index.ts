@@ -5,6 +5,9 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+import billingRouter from "./routes/billing.js";
+import errorsRouter from "./routes/errors.js";
+
 const app = express();
 const PORT = process.env.PORT || 4002;
 
@@ -21,9 +24,12 @@ app.get("/api/analytics", (req, res) => {
     total_conversations: 0,
     leads_captured: 0,
     avg_rating: 0,
-    errors: 0
+    errors: 0,
   });
 });
+
+app.use("/api/billing", billingRouter);
+app.use("/api/errors", errorsRouter);
 
 app.listen(PORT, () => {
   console.log(`Dashboard API running on port ${PORT}`);

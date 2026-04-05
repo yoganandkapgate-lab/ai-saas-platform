@@ -1,0 +1,7 @@
+{
+  "tool_name": "WebFetch",
+  "tool_input_preview": "{\"url\":\"https://raw.githubusercontent.com/msitarzewski/agency-agents/main/sales/support-responder.md\",\"prompt\":\"Show the full content of this agent file - identity, mission, personality, communication...",
+  "error": "Request failed with status code 404",
+  "timestamp": "2026-04-05T04:09:46.967Z",
+  "retry_count": 1
+}

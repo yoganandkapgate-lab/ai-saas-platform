@@ -1,7 +1,5 @@
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
 
-declare module "@shared/*" {
-  const value: any;
-  export default value;
-}
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/building-your-application/configuring/typescript for more information.

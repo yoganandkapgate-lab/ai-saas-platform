@@ -1,0 +1,64 @@
+{
+  "title": "Deploy Bot Factory — Railway (backend) + Netlify (frontend)",
+  "iteration": 1,
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Backend railway.json config in bot-factory service",
+      "passes": false,
+      "acceptanceCriteria": [
+        "services/bot-factory/railway.json exists with correct start command (uvicorn app.main:app --host 0.0.0.0 --port $PORT)",
+        "railway.toml or Nixpacks config exists at services/bot-factory/ specifying Python 3.11",
+        "Dockerfile in services/bot-factory is valid and uses PORT env var"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "All local changes committed and pushed to GitHub main",
+      "passes": false,
+      "acceptanceCriteria": [
+        "git status shows clean working tree in ai-saas-platform/",
+        "git push origin main succeeds with exit code 0",
+        "GitHub repo yoganandkapgate-lab/ai-saas-platform has latest commit"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Railway CLI installed and user authenticated",
+      "passes": false,
+      "acceptanceCriteria": [
+        "railway --version returns a version string",
+        "railway whoami returns authenticated user (not error)"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Backend live on Railway with env vars set",
+      "passes": false,
+      "acceptanceCriteria": [
+        "railway up deploys bot-factory service successfully",
+        "Railway deployment URL is accessible (HTTP 200 on /health or /)",
+        "Required env vars set: DATABASE_URL, REDIS_URL, CLAUDE_API_KEY, META_WHATSAPP_TOKEN, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Netlify CLI installed and user authenticated",
+      "passes": false,
+      "acceptanceCriteria": [
+        "netlify --version returns a version string",
+        "netlify status shows authenticated user"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Frontend live on Netlify with env vars set",
+      "passes": false,
+      "acceptanceCriteria": [
+        "netlify deploy --prod succeeds with exit code 0",
+        "Netlify site URL is accessible (HTTP 200)",
+        "NEXT_PUBLIC_API_URL env var points to Railway backend URL"
+      ]
+    }
+  ]
+}

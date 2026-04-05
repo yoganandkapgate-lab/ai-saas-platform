@@ -1,0 +1,46 @@
+# Netlify Configuration for Bot Factory Frontend
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+  working_dir = "frontend"
+
+[build.environment]
+  NODE_VERSION = "18"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://api.botfactory.me/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+[context.production]
+  environment = { NEXT_PUBLIC_API_URL = "https://api.botfactory.me" }
+
+[context.staging]
+  environment = { NEXT_PUBLIC_API_URL = "https://staging-api.botfactory.me" }
+
+[context.branch-deploy]
+  environment = { NEXT_PUBLIC_API_URL = "https://staging-api.botfactory.me" }
+
+[functions]
+  directory = "frontend/.next/server/pages/api"
+  node_bundler = "esbuild"

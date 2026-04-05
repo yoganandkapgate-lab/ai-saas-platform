@@ -96,10 +96,20 @@ export async function runMigrations() {
         created_at TIMESTAMP DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS bot_knowledge (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        bot_id UUID REFERENCES bots(id) ON DELETE CASCADE,
+        source_file VARCHAR(255) NOT NULL,
+        chunk_index INT NOT NULL,
+        chunk_text TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+
       CREATE INDEX IF NOT EXISTS idx_bots_customer_id ON bots(customer_id);
       CREATE INDEX IF NOT EXISTS idx_bots_status ON bots(status);
       CREATE INDEX IF NOT EXISTS idx_conversations_bot_id ON conversations(bot_id);
       CREATE INDEX IF NOT EXISTS idx_bot_errors_bot_id_status ON bot_errors(bot_id, status);
+      CREATE INDEX IF NOT EXISTS idx_bot_knowledge_bot_id ON bot_knowledge(bot_id);
     `);
     console.log("Migrations complete");
   } finally {

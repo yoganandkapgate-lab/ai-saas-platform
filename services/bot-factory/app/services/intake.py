@@ -1,25 +1,14 @@
-from pydantic import BaseModel
-from typing import Optional
 import uuid
+from datetime import datetime, timezone
+from app.db import saveBot
 
-class IntakeResult(BaseModel):
-    id: str
-    customer_id: str
-    business_name: str
-    industry: str
-    whatsapp_number: str
-    email: str
-    description: str
-    products: list[dict]
-    tone: str
-    status: str = "generating"
-    created_at: str
 
 async def process_intake(form) -> dict:
     customer_id = str(uuid.uuid4())
     bot_id = str(uuid.uuid4())
-    
-    result = {
+    now = datetime.now(timezone.utc).isoformat()
+
+    bot = {
         "id": bot_id,
         "customer_id": customer_id,
         "business_name": form.business_name,
@@ -31,7 +20,8 @@ async def process_intake(form) -> dict:
         "tone": form.tone,
         "status": "generating",
         "progress": "analyzing",
-        "created_at": "now"
+        "created_at": now,
     }
-    
-    return result
+
+    await saveBot(bot)
+    return bot

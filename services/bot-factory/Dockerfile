@@ -2,11 +2,23 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY services/bot-factory/requirements.txt services/bot-factory/requirements.txt
-RUN pip install --no-cache-dir -r services/bot-factory/requirements.txt
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY services/bot-factory/ services/bot-factory/
+# Copy project metadata and install dependencies
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir .
 
-EXPOSE 8000
+# Copy application code
+COPY app/ ./app/
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+RUN useradd -r -u 1001 appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE ${PORT:-8000}
+
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}

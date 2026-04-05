@@ -1,18 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
 const SETUP_FEE = 5000;
 const MONTHLY_FEE = 1000;
+const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASHBOARD_URL || "http://localhost:4002";
 
-export default function PayPage() {
+function PayForm() {
+  const searchParams = useSearchParams();
+  const botId = searchParams.get("bot_id") || "";
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handlePay = async () => {
     setLoading(true);
-    alert("This would open Razorpay payment link");
-    setLoading(false);
+    setError("");
+    try {
+      const res = await fetch(`${DASHBOARD_URL}/api/billing/create-link`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bot_id: botId, amount: SETUP_FEE + MONTHLY_FEE }),
+      });
+      if (!res.ok) throw new Error("Failed to create payment link");
+      const data = await res.json();
+      window.location.href = data.payment_link.short_url;
+    } catch (e) {
+      setError("Payment setup failed. Please try again or contact support.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -46,10 +64,18 @@ export default function PayPage() {
           {loading ? "Processing..." : "Pay Now"}
         </Button>
 
-        <p className="mt-4 text-sm text-gray-500">
-          Secured by Razorpay
-        </p>
+        {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
+
+        <p className="mt-4 text-sm text-gray-500">Secured by Razorpay</p>
       </div>
     </main>
+  );
+}
+
+export default function PayPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <PayForm />
+    </Suspense>
   );
 }
