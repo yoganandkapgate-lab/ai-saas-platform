@@ -41,3 +41,5 @@ coverage/
 
 # Railway
 .railway/
+# Local Netlify folder
+.netlify

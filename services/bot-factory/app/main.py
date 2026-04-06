@@ -29,12 +29,35 @@ from app.routers.marketplace import router as marketplace_router
 from app.routers.auth import router as auth_router
 from app.routers.self_healing import router as self_healing_router
 from app.routers.demo import router as demo_router
+from app.routers.telegram import router as telegram_router
 
 app = FastAPI(
     title="Bot Factory API",
-    description="AI Bot Factory - God-Level Architecture with Kafka, LLM Routing, Self-Healing",
-    version="0.2.0"
+    description="AI Bot Factory - LLM Routing, Self-Healing, Dukaan CA Bot",
+    version="0.3.0"
 )
+
+# 7 PM IST scheduler for Dukaan CA Bot daily reports
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
+from zoneinfo import ZoneInfo
+
+_scheduler = AsyncIOScheduler()
+
+@app.on_event("startup")
+async def start_scheduler():
+    from app.services.dukaan_report import send_evening_reports
+    _scheduler.add_job(
+        send_evening_reports,
+        CronTrigger(hour=19, minute=0, timezone=ZoneInfo("Asia/Kolkata")),
+        id="evening_report",
+        replace_existing=True,
+    )
+    _scheduler.start()
+
+@app.on_event("shutdown")
+async def stop_scheduler():
+    _scheduler.shutdown(wait=False)
 
 # Rate limiting
 app.state.limiter = limiter
@@ -59,6 +82,7 @@ app.include_router(analytics_router, prefix="/api/analytics", tags=["analytics"]
 app.include_router(marketplace_router, prefix="/api/marketplace", tags=["marketplace"])
 app.include_router(self_healing_router, prefix="/api", tags=["self-healing"])
 app.include_router(demo_router, prefix="/api", tags=["demo"])
+app.include_router(telegram_router, tags=["telegram"])
 
 @app.get("/health")
 async def health():
